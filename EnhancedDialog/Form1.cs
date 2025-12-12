@@ -21,6 +21,21 @@ namespace EnhancedDialog
             MessageBox.Show(this, BuildReport(), "Import Summary");
         }
 
+        private void button4_Click(object sender, EventArgs e)
+        {
+            MessageDialog.Show(this, BuildRichReport(), "Import Summary", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private static string BuildRichReport()
+        {
+            var sb = new StringBuilder();
+            sb.Append(@"{\rtf1\ansi\deff0\b Import Job Summary\b0\par ");
+            for (int i = 1; i <= 200; i++)
+                sb.AppendFormat("Record #{0}: Imported cleanly.\\par ", i);
+            sb.Append('}');
+            return sb.ToString();
+        }
+
         private static string BuildReport()
         {
             var sb = new StringBuilder("Import job summary:\n\n");
