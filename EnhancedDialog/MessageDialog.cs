@@ -9,6 +9,10 @@ using System.Windows.Forms;
 
 namespace EnhancedDialog
 {
+    /// <summary>
+    /// Displays a resizable, multi-monitor aware WinForms message dialog supporting
+    /// plain text, RTF content, clickable links, localization, and clipboard copy.
+    /// </summary>
     public static class MessageDialog
     {
         private static readonly Font FallbackFont = SystemFonts.MessageBoxFont;
@@ -16,18 +20,28 @@ namespace EnhancedDialog
         private static double _maxHeightFraction = 0.9;
         private static Font _defaultFont = FallbackFont;
 
+        /// <summary>
+        /// Gets or sets the maximum initial dialog width as a fraction of the active screen's working area (clamped to 0.2–1.0).
+        /// </summary>
         public static double MaxWidthFraction
         {
             get { return _maxWidthFraction; }
             set { _maxWidthFraction = Clamp(value); }
         }
 
+        /// <summary>
+        /// Gets or sets the maximum initial dialog height as a fraction of the active screen's working area (clamped to 0.2–1.0).
+        /// </summary>
         public static double MaxHeightFraction
         {
             get { return _maxHeightFraction; }
             set { _maxHeightFraction = Clamp(value); }
         }
 
+        /// <summary>
+        /// Gets or sets the default font used by dialogs. Setting <c>null</c> reverts to <see cref="SystemFonts.MessageBoxFont"/>.
+        /// Callers retain ownership of any custom <see cref="Font"/> instance assigned here.
+        /// </summary>
         public static Font DefaultFont
         {
             get { return _defaultFont ?? FallbackFont; }
@@ -40,28 +54,39 @@ namespace EnhancedDialog
             return value > 1.0 ? 1.0 : value;
         }
 
+        /// <summary>Displays a dialog with the specified text and an OK button.</summary>
         public static DialogResult Show(string text) { return Show(null, text, string.Empty, MessageBoxButtons.OK, MessageBoxIcon.None, MessageBoxDefaultButton.Button1); }
 
+        /// <summary>Displays a dialog in front of <paramref name="owner"/> with the specified text and an OK button.</summary>
         public static DialogResult Show(IWin32Window owner, string text) { return Show(owner, text, string.Empty, MessageBoxButtons.OK, MessageBoxIcon.None, MessageBoxDefaultButton.Button1); }
 
+        /// <summary>Displays a dialog with the specified text, caption, and an OK button.</summary>
         public static DialogResult Show(string text, string caption) { return Show(null, text, caption, MessageBoxButtons.OK, MessageBoxIcon.None, MessageBoxDefaultButton.Button1); }
 
+        /// <summary>Displays a dialog in front of <paramref name="owner"/> with the specified text, caption, and an OK button.</summary>
         public static DialogResult Show(IWin32Window owner, string text, string caption) { return Show(owner, text, caption, MessageBoxButtons.OK, MessageBoxIcon.None, MessageBoxDefaultButton.Button1); }
 
+        /// <summary>Displays a dialog with the specified text, caption, and buttons.</summary>
         public static DialogResult Show(string text, string caption, MessageBoxButtons buttons) { return Show(null, text, caption, buttons, MessageBoxIcon.None, MessageBoxDefaultButton.Button1); }
 
+        /// <summary>Displays a dialog in front of <paramref name="owner"/> with the specified text, caption, and buttons.</summary>
         public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons) { return Show(owner, text, caption, buttons, MessageBoxIcon.None, MessageBoxDefaultButton.Button1); }
 
+        /// <summary>Displays a dialog with the specified text, caption, buttons, and icon.</summary>
         public static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon) { return Show(null, text, caption, buttons, icon, MessageBoxDefaultButton.Button1); }
 
+        /// <summary>Displays a dialog in front of <paramref name="owner"/> with the specified text, caption, buttons, and icon.</summary>
         public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon) { return Show(owner, text, caption, buttons, icon, MessageBoxDefaultButton.Button1); }
 
+        /// <summary>Displays a dialog with the specified text, caption, buttons, icon, and default button.</summary>
         public static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton) { return Show(null, text, caption, buttons, icon, defaultButton); }
 
+        /// <summary>Displays a dialog in front of <paramref name="owner"/> with the specified text, caption, buttons, icon, and default button.</summary>
         public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
         {
             var ownerControl = owner as Control;
-            
+            if (ownerControl != null && ownerControl.IsDisposed) owner = null;
+
             Screen screen = owner != null ? Screen.FromHandle(owner.Handle) : Screen.FromPoint(Cursor.Position);
             using (var window = new DialogWindow(text ?? string.Empty, caption ?? string.Empty, buttons, icon, defaultButton, DefaultFont, screen, MaxWidthFraction, MaxHeightFraction))
             {
@@ -325,7 +350,8 @@ namespace EnhancedDialog
             private void OnKeyUp(object sender, KeyEventArgs e)
             {
                 if (!e.Control || (e.KeyCode != Keys.C && e.KeyCode != Keys.Insert)) return;
-                
+                if (_textBox.Focused && _textBox.SelectionLength > 0) return;
+
                 const string sep = "---------------------------";
                 var sb = new StringBuilder().AppendLine(sep).AppendLine(Text).AppendLine(sep).AppendLine(_textBox.Text).AppendLine(sep);
                 for (int i = 0; i < _buttons.Count; i++)
