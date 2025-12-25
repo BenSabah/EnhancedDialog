@@ -39,7 +39,9 @@ DialogResult result = MessageDialog.Show(
 
 ## Building
 
-Targets **.NET Framework 4.8** (`x86`). Open `EnhancedDialog.sln` in Visual Studio, or build from the command line:
+Targets **.NET Framework 4.8** (`x86`). Outputs a standalone **`~26 KB`** (`26,624` bytes) Release executable at `EnhancedDialog\bin\Release\EnhancedDialog.exe` with no external NuGet dependencies.
+
+Open `EnhancedDialog.sln` in Visual Studio, or build from the command line:
 
 ```powershell
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe EnhancedDialog.sln /p:Configuration=Release
